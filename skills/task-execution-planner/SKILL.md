@@ -4,7 +4,7 @@ description: Analyze a concrete task and produce a proportionate execution plan.
 compatibility: Works with compatible Agent Skills hosts; planning requires no runtime or network dependency.
 metadata:
   author: "https://github.com/voytas75"
-  version: "0.2.0"
+  version: "0.3.0"
   status: experimental
   category: task-planning
   output: execution-plan
@@ -47,7 +47,9 @@ A method is a role, not a mandatory stage. Do not add APP, TOOL, or HYBRID merel
 
 ## Workflow
 
-Follow the sequence; omit only steps that clearly do not apply.
+Use the sequence as an internal checklist, not as a required set of output headings. Include only details that affect the method, correctness, safety, handoff, or validation. The plan is the deliverable; do not reproduce the checklist as an audit log.
+
+See [references/examples.md](references/examples.md) for compact `DIRECT` and multi-step examples. When maintaining or evaluating this skill, use [references/behavior-evaluation.md](references/behavior-evaluation.md); its cases are specifications, not evidence that a run passed.
 
 ### 1. Define the outcome and scope
 
@@ -71,7 +73,7 @@ Choose the smallest fitting class:
 
 ### 3. Decompose into actionable tasks
 
-Create a task only when it has a distinct action, output, method, dependency, or validation condition. For each task define:
+Create a task only when it has a distinct action, output, method, dependency, or validation condition. For each task define the relevant items:
 - stable ID (`T1`, `T2`, ...);
 - action (verb + object);
 - primary method and rationale;
@@ -148,9 +150,9 @@ Do not use ordinary arithmetic for circular, ordinal, weighted, or otherwise non
 
 ### 8. Model dependencies, gates, and human decisions
 
-- Express dependencies by task ID; ensure the graph is acyclic.
+- Express dependencies only in each task's `depends_on`, using task IDs; ensure the graph is acyclic.
 - Place acquisition before processing; validation before interpretation; interpretation before decisions/actions.
-- Mark parallel tasks only when independent and the environment supports parallelism.
+- Tasks whose dependencies are satisfied may run in parallel only when they are independent and the environment supports parallelism. Do not repeat the dependency graph in a second execution-order list.
 - Distinguish:
   - `HUMAN_DECISION` — user selects among alternatives or supplies preferences.
   - `HUMAN_APPROVAL` — user authorizes a consequential action.
@@ -159,12 +161,12 @@ Do not use ordinary arithmetic for circular, ordinal, weighted, or otherwise non
 
 ### 9. Define failure handling and replanning
 
-For each material failure:
+For each material failure, specify:
 - detection signal;
-- impact on dependent tasks;
+- impact on dependent tasks and whether they must stop, be revised, or can continue;
 - retry safety (`SAFE`, `CONDITIONAL`, `UNSAFE`, `NOT_APPLICABLE`);
 - smallest valid fallback;
-- stop/escalation condition.
+- stop or escalation condition.
 
 Retry only when safe. Before retrying a non-idempotent operation, verify state and obtain approval if needed. When a gate fails, revise only affected work where possible; preserve valid outputs and disclose changed assumptions.
 
@@ -187,17 +189,9 @@ Separate:
 - `SEMANTIC` — relevance, interpretation, completeness, consistency.
 - `HUMAN` — preference, approval, risk acceptance, final choice.
 
-Required plan content, compressed for simple tasks:
-1. recommendation and complexity;
-2. assumptions, scope, and blockers;
-3. ordered tasks with method, inputs, outputs, dependencies, and availability;
-4. data/evidence and completeness gates where relevant;
-5. validation and stopping criteria;
-6. human decision/approval gates;
-7. material risks, fallbacks, and deliverables;
-8. explicit boundary: planned vs executed.
+For a multi-step plan, include the recommendation and complexity, relevant scope and assumptions, tasks with methods and dependencies, and the checks or gates that affect completion. Add provenance, input gates, processing details, human decisions, failure handling, risks, and stopping criteria when they matter. Always make the deliverable and the boundary between planned and executed work clear. Omit fields that add no decision value.
 
-For `DIRECT`, use a compact recommendation, method, validation, and deliverable. Omit irrelevant fields.
+For `DIRECT`, use a compact recommendation, method, validation, and deliverable. Do not split a single operation into subtasks to fill a template.
 
 ## Availability states
 

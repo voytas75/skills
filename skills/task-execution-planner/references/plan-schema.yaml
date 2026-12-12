@@ -1,8 +1,9 @@
 # Reference contract only; not JSON Schema and not an executable workflow.
 # Omit optional fields that do not apply. Do not invent data or capability availability.
+# `depends_on` is the sole dependency representation; references must exist and be acyclic.
 
 plan:
-  schema_version: "1.1"
+  schema_version: "1.2"
   goal: "Concrete user outcome"
   assessment:
     complexity: "DIRECT | SEQUENTIAL | PARALLEL | MIXED"
@@ -24,7 +25,7 @@ plan:
       output:
         description: "Observable expected result"
         format: "Optional"
-      depends_on: []
+      depends_on: [] # Task IDs only; this list defines execution dependencies.
       capability:
         name: "Tool, runtime, API, application, or model capability"
         availability: "AVAILABLE | NEEDS_ACCESS | NOT_AVAILABLE | UNKNOWN"
@@ -55,13 +56,11 @@ plan:
         options_or_consequences: []
       failure_handling:
         detection: "How failure is identified"
-        retry: "SAFE | CONDITIONAL | UNSAFE | NOT_APPLICABLE"
+        impact_on_dependents: "Which dependent tasks stop, change, or can continue"
+        retry_safety: "SAFE | CONDITIONAL | UNSAFE | NOT_APPLICABLE"
         fallback: "Smallest valid fallback or STOP"
+        stop_or_escalation: "When to stop or who/what must resolve the blocker"
       risk: "LOW | MEDIUM | HIGH"
-
-  execution_order:
-    parallel_groups: []
-    sequential_after: []
 
   stopping_criteria: []
   approval_gates:

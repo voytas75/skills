@@ -1,6 +1,6 @@
 # Task Execution Planner
 
-**Version:** 0.2.0<br>
+**Version:** 0.3.0<br>
 **Status:** Experimental<br>
 **Author:** Voytas
 
@@ -9,6 +9,14 @@ A general-purpose Agent Skill for decomposing a concrete task and assigning each
 - `APP` — deterministic code/application processing;
 - `TOOL` — existing external capabilities and sources;
 - `HYBRID` — only when a step cannot practically be separated.
+
+## What changed in 0.3.0
+
+- The workflow is explicitly an internal checklist; plans include only relevant details. Added compact `DIRECT` and multi-step examples.
+- The reference contract now uses `depends_on` as the sole dependency representation and includes downstream impact and stop/escalation fields for material failures.
+- Added six reproducible behavior-evaluation prompts with observable grading criteria and cross-host reporting guidance.
+
+The evaluation cases are specifications, not completed test results. No cross-host compatibility result is claimed for this release.
 
 ## What changed in 0.2.0
 
@@ -36,6 +44,8 @@ task-execution-planner/
 ├── README.md
 ├── DOCUMENTATION.html
 └── references/
+    ├── behavior-evaluation.md
+    ├── examples.md
     └── plan-schema.yaml
 ```
 
@@ -54,4 +64,4 @@ Expose the `task-execution-planner` directory to a compatible Agent Skills host.
 
 ## Validation status
 
-Structural checks: frontmatter fields, matching skill directory/name, line count, HTML parsing, ZIP contents, and schema structure. Behavioral coverage is specified in the documentation; these checks do not establish compatibility with every Agent Skills host or prove runtime behavior.
+`references/behavior-evaluation.md` defines repeatable prompts and grading criteria, but contains no claimed pass results. The schema is a human-readable reference contract, not an executable validator. This experimental skill has not been shown compatible with every Agent Skills host.

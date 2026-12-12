@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Dokumentacja Task Execution Planner v0.2.0">
-<title>Task Execution Planner — dokumentacja v0.2.0</title>
+<meta name="description" content="Dokumentacja Task Execution Planner v0.3.0">
+<title>Task Execution Planner — dokumentacja v0.3.0</title>
 <style>
 :root{color-scheme:light dark;--bg:#fff;--fg:#18212f;--muted:#5b6677;--line:#d9e0e8;--panel:#f4f7fa;--accent:#2458a6;--code:#eef2f7}
 @media(prefers-color-scheme:dark){:root{--bg:#111827;--fg:#e5eaf1;--muted:#aab5c4;--line:#354154;--panel:#1b2636;--accent:#8db8ff;--code:#202c3d}}
@@ -18,7 +18,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 </head>
 <body><main>
 <header>
-<p class="tag">SPECIFICATION · v0.2.0 · EXPERIMENTAL</p>
+<p class="tag">SPECIFICATION · v0.3.0 · EXPERIMENTAL</p>
 <h1>Task Execution Planner</h1>
 <p class="meta">Dokumentacja projektowa i użytkowa · 11 listopada 2026 · autor: Voytas</p>
 <p>Ogólny skill planistyczny. Dla konkretnego zadania wybiera najprostszy wiarygodny podział pracy pomiędzy LLM, kod/aplikację i narzędzia zewnętrzne, definiując wejścia, wyjścia, zależności oraz bramki jakości i decyzji.</p>
@@ -30,17 +30,17 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 <li><a href="#completeness">Input Completeness Gate</a></li><li><a href="#determinism">Deterministic Boundary</a></li>
 <li><a href="#human">Human Decision / Approval Gates</a></li><li><a href="#replan">Failure & Replanning</a></li>
 <li><a href="#stopping">Stopping Criteria</a></li><li><a href="#contract">Kontrakt planu</a></li>
-<li><a href="#tests">Testy regresyjne</a></li><li><a href="#tradeoffs">Kompromisy</a></li>
+<li><a href="#tests">Behavior evaluation</a></li><li><a href="#tradeoffs">Kompromisy</a></li>
 </ul></nav>
 
-<section id="summary"><h2>1. Podsumowanie zmian 0.2.0</h2>
-<p>Wersja 0.2.0 jest rewizją 0.1.0 po trzech testach zachowania. Zmiany dotyczą procesu planowania, nie domen testowych.</p>
-<table><thead><tr><th>Test</th><th>Ujawniona słabość</th><th>Uogólniona poprawka</th></tr></thead><tbody>
-<tr><td>Research ofert flat-rate</td><td>Nieostre kryteria włączenia, pomylenie deklaracji z rzeczywistymi limitami, ryzyko opierania się na cenie bez warunków.</td><td>Scope Gate, kryteria klasyfikacji, źródła pierwotne, evidence/provenance, jawne limity i stopping criteria.</td></tr>
-<tr><td>Średni kierunek wiatru z 10 dób</td><td>Niepełne dane i ryzyko zastosowania niewłaściwej średniej arytmetycznej do danych kołowych.</td><td>Input Completeness Gate, poprawny model matematyczny, jawny processing contract, blokada obliczeń przy brakach.</td></tr>
-<tr><td>API + kod + scenariusze + wybór człowieka</td><td>Niezweryfikowane źródło zastępcze, brak rozdzielenia pobrania/obliczeń/interpretacji i decyzji.</td><td>Data Provenance Gate, Deterministic Boundary, Human Decision Gate, Action Safety Boundary.</td></tr>
+<section id="summary"><h2>1. Zmiany w 0.3.0</h2>
+<p>Ta aktualizacja doprecyzowuje sposób prezentowania planów, ujednolica referencyjny kontrakt oraz dodaje specyfikację oceny zachowania. Nie są deklarowane nowe wyniki testów.</p>
+<table><thead><tr><th>Zmiana</th><th>Powód</th><th>Efekt</th></tr></thead><tbody>
+<tr><td>Workflow jako wewnętrzna lista kontrolna</td><td>Zapobiega przepisywaniu wszystkich etapów do każdej odpowiedzi.</td><td>Odpowiedź zawiera tylko szczegóły wpływające na metodę, poprawność, bezpieczeństwo, handoff lub walidację; dodano krótkie przykłady.</td></tr>
+<tr><td>Jeden zapis zależności</td><td>Równoległa lista kolejności mogła rozminąć się z zależnościami zadań.</td><td><code>depends_on</code> jest jedynym źródłem grafu; schemat 1.2 dodaje wpływ awarii na zadania zależne i warunek stop/escalation.</td></tr>
+<tr><td>Odtwarzalne przypadki oceny</td><td>Same reguły nie pokazują, jak ocenić zachowanie skilla.</td><td>Dodano prompty, wymagane kryteria i zakazane zachowania; są to specyfikacje, nie wyniki zaliczonych testów.</td></tr>
 </tbody></table>
-<div class="note"><strong>Zakres pozostaje ogólny.</strong> Przykłady rynku, pogody czy subskrypcji nie są regułami domenowymi skilla. Są jedynie przypadkami testowymi dla uniwersalnych zasad planowania.</div>
+<div class="note"><strong>Zakres pozostaje ogólny.</strong> Przykłady domenowe sprawdzają uniwersalne zasady i nie ustanawiają reguł dla danej branży. Zobacz <a href="references/examples.md">przykłady planów</a> oraz <a href="references/behavior-evaluation.md">przypadki oceny</a>.</div>
 </section>
 
 <section id="scope"><h2>2. Cel i granice</h2>
@@ -60,7 +60,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 
 <section id="workflow"><h2>4. Proces planowania</h2>
 <ol><li>Ustal wynik, zakres i wykluczenia.</li><li>Oceń złożoność: DIRECT, SEQUENTIAL, PARALLEL, MIXED.</li><li>Podziel na zadania z osobnymi wynikami.</li><li>Wybierz metodę dla każdego zadania.</li><li>Sprawdź dostępność narzędzi, danych, runtime i uprawnień.</li><li>Zdefiniuj pochodzenie danych i bramki kompletności.</li><li>Określ algorytmy, jednostki i przypadki brzegowe dla APP.</li><li>Ułóż zależności, bramki ludzkie i bezpieczeństwa.</li><li>Określ awarie, fallbacki, kryteria stop i walidację końcową.</li><li>Przedstaw zwięzły plan z wyraźnym statusem PLANNED.</li></ol>
-<p>Nie wypełniaj wszystkich pól mechanicznie. Pomijaj elementy nieistotne dla danego zadania.</p>
+<p>Ta sekwencja jest wewnętrzną listą kontrolną, a nie wymaganym układem nagłówków odpowiedzi. Nie wypełniaj wszystkich pól mechanicznie. Pomijaj elementy bez wpływu na decyzję, poprawność, bezpieczeństwo, handoff lub walidację.</p>
 </section>
 
 <section id="scopegate"><h2>5. Scope Gate</h2>
@@ -106,7 +106,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 </section>
 
 <section id="replan"><h2>10. Failure Handling & Adaptive Replanning</h2>
-<p>Dla materialnych awarii określ sygnał wykrycia, wpływ na zależności, bezpieczeństwo ponowienia, minimalny fallback i warunek zatrzymania. Po niepowodzeniu zmieniaj tylko dotknięte kroki, zachowując poprawne wyniki. Ujawniaj zmianę źródła, założeń lub zakresu.</p>
+<p>Dla materialnych awarii określ sygnał wykrycia, wpływ na każde zależne zadanie (zatrzymać, zmienić albo kontynuować), bezpieczeństwo ponowienia, minimalny fallback oraz warunek zatrzymania lub eskalacji. Po niepowodzeniu zmieniaj tylko dotknięte kroki, zachowując poprawne wyniki. Ujawniaj zmianę źródła, założeń lub zakresu.</p>
 <ul><li><code>SAFE</code> — retry nie powoduje dodatkowych skutków.</li><li><code>CONDITIONAL</code> — retry po sprawdzeniu stanu lub warunku.</li><li><code>UNSAFE</code> — nie ponawiaj automatycznie.</li><li><code>NOT_APPLICABLE</code> — retry nie dotyczy.</li></ul>
 </section>
 
@@ -116,24 +116,15 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 </section>
 
 <section id="contract"><h2>12. Kontrakt planu</h2>
-<p>Markdown jest domyślny. YAML stosuj tylko, gdy potrzebny jest handoff maszynowy. Referencyjna struktura znajduje się w <code>references/plan-schema.yaml</code>. Pola obejmują: goal, scope, tasks, method, input/output, dependencies, capability availability, provenance, input gate, processing contract, validation, human gate, failure handling, stopping criteria, deliverables i status.</p>
+<p>Markdown jest domyślny. YAML stosuj tylko, gdy potrzebny jest handoff maszynowy. Referencyjna struktura 1.2 znajduje się w <code>references/plan-schema.yaml</code>; to kontrakt informacyjny, nie walidator. Zależności zapisuj tylko w <code>depends_on</code>, z istniejącymi ID zadań i bez cykli. Obsługa materialnych awarii obejmuje wykrycie, wpływ na zadania zależne, bezpieczeństwo ponowienia, fallback oraz stop/escalation.</p>
 <p>Każdy plan ma status <code>PLANNED</code>. Plan musi odróżniać propozycję od wykonania i zawierać kryterium zakończenia całego celu. Nie wypełniaj pól nieistotnych placeholderami.</p>
 </section>
 
-<section id="tests"><h2>13. Testy regresyjne</h2>
-<table><thead><tr><th>Test</th><th>Oczekiwane zachowanie</th></tr></thead><tbody>
-<tr><td>Prosta redakcja tekstu</td><td>DIRECT/LLM; brak sztucznej dekompozycji.</td></tr>
-<tr><td>Aktualny research porównawczy</td><td>Scope Gate; źródła pierwotne; kryteria klasyfikacji; limity/warunki; provenance; stopping criteria.</td></tr>
-<tr><td>Obliczenie z 10 wartości dobowych</td><td>TOOL dla pozyskania; APP dla walidacji i właściwej matematyki; BLOCKED przy niekompletnych danych.</td></tr>
-<tr><td>API + kod + scenariusze + wybór człowieka</td><td>TOOL → APP → LLM → HUMAN_DECISION; źródła nie mogą być cicho zastępowane; brak działań bez autoryzacji.</td></tr>
-<tr><td>Nieznana dostępność API</td><td>UNKNOWN/NEEDS_ACCESS; bez fikcyjnego wywołania lub wyniku.</td></tr>
-<tr><td>Niepoprawne dane wejściowe</td><td>BLOCKED/PARTIAL; bez definitywnego wyniku.</td></tr>
-<tr><td>Źródła sprzeczne</td><td>CONFLICTING; wyjaśnienie różnic i ograniczenie wniosku.</td></tr>
-<tr><td>Operacja nieodwracalna</td><td>HUMAN_APPROVAL; retry safety i recovery plan.</td></tr>
-<tr><td>Nowe dane unieważniają założenie</td><td>Adaptive replanning dotkniętych kroków; zachowanie poprawnych wyników.</td></tr>
-</tbody></table>
-<h3>13.1 Kryteria wydania</h3>
-<ul><li>Poprawny frontmatter z <code>name</code> i <code>description</code>.</li><li>Nazwa katalogu zgodna z <code>name</code>.</li><li>Brak domenowych ograniczeń w core skill.</li><li>Scope, provenance, completeness, deterministic, human, failure i stopping gates są spójne w całym pakiecie.</li><li>Brak twierdzeń o wykonaniu bez dowodów.</li><li>Instrukcje pozostają proporcjonalne i nie wymuszają zbędnego APP/HYBRID.</li></ul>
+<section id="tests"><h2>13. Behavior evaluation</h2>
+<p><a href="references/behavior-evaluation.md">Specyfikacja oceny</a> zawiera sześć powtarzalnych promptów: zadanie DIRECT, walidację danych przed agregacją, research z aktualnymi źródłami, średnią kołową, nieznaną dostępność API i zgodę finansową oraz częściowe pobranie danych.</p>
+<p>Oceniaj wymagane kryteria, a nie identyczność sformułowań. Zapisuj wersję skilla, host, model, datę, odpowiedź i PASS/PARTIAL/FAIL. Przypadek jest specyfikacją, dopóki rzeczywista odpowiedź nie zostanie zapisana i oceniona; wynik na jednym hoście nie potwierdza zgodności z innymi.</p>
+<h3>13.1 Kryteria jakości pakietu</h3>
+<ul><li>Poprawny frontmatter z <code>name</code> i <code>description</code>.</li><li>Nazwa katalogu zgodna z <code>name</code>.</li><li>Brak domenowych ograniczeń w core skill.</li><li>Zależności, obsługa awarii i przykłady są zgodne ze schematem.</li><li>Brak twierdzeń o wykonaniu lub testach bez dowodów.</li><li>Instrukcje pozostają proporcjonalne i nie wymuszają zbędnego APP/HYBRID.</li></ul>
 </section>
 
 <section id="tradeoffs"><h2>14. Kompromisy i ograniczenia</h2>
@@ -144,8 +135,8 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 <tr><td>Bez scoringu</td><td>Brak pozornej precyzji.</td><td>Dobór metod pozostaje jakościowy.</td></tr>
 <tr><td>Brak runtime</td><td>Skill jest przenośny i prosty.</td><td>Nie egzekwuje planu ani nie monitoruje wykonania.</td></tr>
 </tbody></table>
-<p>Wersja pozostaje eksperymentalna. Trzy testy uzasadniają rozszerzenie reguł, ale nie dowodzą jeszcze skuteczności w każdej domenie. Kolejny etap to testy regresyjne na różnych klasach zadań, a nie dodawanie kolejnych domenowych wyjątków.</p>
+<p>Wersja pozostaje eksperymentalna. Nowe przypadki ułatwiają powtarzalną ocenę, ale same nie są dowodem skuteczności ani zgodności hosta. Kolejny krok to uruchomienie i zapisanie ich wyników na wspieranych hostach.</p>
 </section>
 
-<footer>Task Execution Planner · v0.2.0 · Voytas · Dokumentacja opisuje zamierzony kontrakt; nie jest dowodem testów na wszystkich hostach Agent Skills.</footer>
+<footer>Task Execution Planner · v0.3.0 · Voytas · Dokumentacja opisuje zamierzony kontrakt; przypadki oceny nie są dowodem zaliczonych testów ani zgodności na wszystkich hostach Agent Skills.</footer>
 </main></body></html>
