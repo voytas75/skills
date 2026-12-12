@@ -15,6 +15,7 @@ Choose by the outcome you need. Each link opens the full instructions.
 | [Offline HTML Quiz](skills/offline-html-quiz/SKILL.md) | Build and verify offline quizzes with scored attempts, learning modes, and targeted error review. |
 | [Task Execution Planner](skills/task-execution-planner/SKILL.md) | Plan a task with explicit LLM, APP, and TOOL roles, dependencies, data validation, human decision and approval gates, and stopping criteria; planning does not execute or authorize the task. |
 | [Agent Governance Auditor](skills/agent-governance-auditor/SKILL.md) | Audit agent instructions, permissions, tools, approval gates, and operational safeguards; distinguish documented rules from controls enforced by the host and runtime. |
+| [Skill Creator](skills/skill-creator/SKILL.md) | Create, review, and validate portable skills with bundled resources and explicit dependencies. |
 | [Topic Simplifier](skills/topic-simplifier/SKILL.md) | Reduce the complexity of a topic, process, or proposed solution while preserving its goal and essential constraints. |
 | [Jiang Xueqin Research](skills/jiang-xueqin-research/SKILL.md) | Monitor original publications and appearances, analyze claims and reasoning, track forecasts, and maintain evidence-linked research history using the host agent's existing capabilities. |
 | [Feature Slice Planner](skills/feature-slice-planner/SKILL.md) | Turn a feature into one manageable change with clear acceptance checks. |
