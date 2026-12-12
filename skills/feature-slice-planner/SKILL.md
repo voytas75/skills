@@ -3,7 +3,7 @@ name: feature-slice-planner
 description: Turn a broad feature idea, project goal, refactor target, or vague implementation request into one bounded next slice with acceptance checks, rollback, and anti-goals. Use when the user asks to narrow scope, choose the next implementation step, break work into a small shippable slice, plan before coding, decide what to do now vs later, or prepare a concise build brief before delegating to a coding agent. Do not use when the next step is already obvious and small enough to do directly.
 metadata:
   author: "https://github.com/voytas75"
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Feature Slice Planner
@@ -58,9 +58,16 @@ No wrapper, private project, framework, or executable is required.
 
 1. Normalize the goal and actual constraints. Read only supplied canonical context;
    separate facts from assumptions. **Check:** the goal and hard boundaries are explicit.
-2. Identify the smallest useful user-visible seam that advances the goal. Select
-   exactly one slice, naming a concrete artifact (file, command, endpoint, document,
-   or interface). **Check:** it can be reviewed and delivered independently.
+2. Check whether an unresolved fact could change the implementation choice, make
+   it infeasible, or make it violate a binding constraint. Use available evidence
+   first. If the fact remains decisive, recommend exactly one bounded verification
+   slice instead of implementation: inspect the authoritative source when it can
+   answer the question; otherwise propose the smallest representative probe.
+   Name the target conditions, a stop bound, the evidence artifact, and what each
+   outcome (confirmed, refuted, inconclusive) means for the pending decision.
+   Keep implementation in Do later; do not treat a refuted assumption as a failed
+   verification. Otherwise select the smallest useful implementation slice and
+   name its deliverable. **Check:** the one selected slice can be reviewed on its own.
 3. List only work needed for that seam under Do now; defer adjacent work under
    Do later. Respect the requested size: micro is one narrow behavior, small is one
    bounded seam, medium may span coupled components but remains one deliverable.
