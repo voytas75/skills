@@ -23,7 +23,7 @@ Choose by the outcome you need. Each link opens the full instructions.
 | [Divide and Conquer Analysis](skills/divide-and-conquer-analysis/SKILL.md) | Break down a complex subject and bring the findings back into one conclusion. |
 | [Image Prompt Analyzer and Refactorer](skills/ai-image-prompt-analyzer-and-refactorer/SKILL.md) | Clarify what an image edit should change, preserve, and take from each reference. |
 | [IT Procedure Builder](skills/it-procedure-builder/SKILL.md) | Write an IT procedure and check for missing or inconsistent steps. |
-| [Evidence-led Deliberation](skills/evidence-led-deliberation/SKILL.md) | Have OpenClaw agents investigate a question, compare their findings, and resolve disagreements. |
+| [Evidence-led Deliberation](skills/evidence-led-deliberation/SKILL.md) | Compare approaches, deliver a candidate, and verify it against observable criteria, with or without delegation. |
 | [Evidence-driven Debugging](skills/evidence-driven-debugging/SKILL.md) | Diagnose defects with checked runtime evidence, discriminating experiments, scoped repairs, and outcome verification; evaluated on limited cases, not proven generally superior. |
 | [Operational Dashboard Design](skills/operational-dashboard-design/SKILL.md) | Design dashboards with clear problem indicators and checks for readability and accessibility. |
 | [GitHub Delivery Verification](skills/github-delivery-verification/SKILL.md) | Verify the pushed commit, remote content, and CI results before calling delivery complete. |

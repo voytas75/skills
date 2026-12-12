@@ -4,7 +4,7 @@ Read this reference at step 5 of `SKILL.md` when verifying a candidate, and at s
 
 ## Evidence selection
 
-Use the strongest available tool evidence: focused tests, build, lint, schema validation, deterministic calculation, source inspection, or a requirements-to-artifact check. Record the command or method, result, and remaining gaps in `evidence.md`; mark the candidate `verified`, `failed`, or `inconclusive`.
+Use the strongest available tool evidence: focused tests, build, lint, schema validation, deterministic calculation, source inspection, or a requirements-to-artifact check. For each criterion, record the command or method, result, and remaining gaps in the task record. Use `verified` for observed satisfaction, `failed` for an observed violation, and `inconclusive` when evidence is unavailable or insufficient. Record required independent review separately from technical evidence; neither replaces the other.
 
 Run generated code only through the established execution policy in a disposable isolated environment. If one is unavailable, do not execute it; mark runtime verification inconclusive.
 
@@ -31,6 +31,6 @@ For Python optional-dependency metadata, inventory imports used by affected test
 
 ## Repair rounds
 
-If verification fails or is inconclusive, spawn one isolated native reviewer subagent with the failure evidence and candidate artifact. Require exactly one prioritized repair task or a justified switch of approach. Do not repeat an unchanged task. Create a new candidate version and repeat verification.
+If verification fails or is inconclusive, give the reviewer the criteria, candidate and failure evidence. In direct mode, the lead conducts this assessment without claiming independence. Identify one prioritized repair, a check that can resolve uncertainty, or a justified switch of approach. If independence is required and cannot be obtained, report the blocker rather than substituting self-review. Do not repeat an unchanged task. Record the next candidate version and repeat verification.
 
-Stop after three repair rounds. Confirm each round added distinct evidence or changed the approach.
+Stop after at most three repair rounds, or earlier if all criteria pass or no authorized action can resolve the blocker. Each round must test an additional source of evidence, address a specific observed defect, or change the approach.
