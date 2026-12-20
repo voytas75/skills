@@ -26,4 +26,4 @@ Word ranges are defaults, not quotas. Choose the lowest level that achieves the 
 
 ## Version
 
-Current version: **1.1.0**. See [CHANGELOG.md](CHANGELOG.md).
+Current version: **1.2.0**. See [CHANGELOG.md](CHANGELOG.md).
