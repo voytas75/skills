@@ -1,6 +1,9 @@
 ---
 name: information-consumption
 description: Selects and specifies the appropriate depth, length, context, density, and structure for presenting information so the intended reader can understand it efficiently. Use when preparing or adapting articles, explanations, research summaries, reports, briefings, learning materials, or other information-bearing content. This skill governs information design only; it does not prescribe research tools, output formats, or file-generation methods.
+metadata:
+  author: "https://github.com/voytas75"
+  version: "1.2.0"
 ---
 
 # Information Consumption
