@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Added standard SKILL.md metadata fields for author and version, aligned with the repository's existing skill conventions.
+- Synchronized the package version across frontmatter, README, and VERSION.
+
 ## 1.1.0
 
 Critical review revision of the initial 1.0.0 draft.
