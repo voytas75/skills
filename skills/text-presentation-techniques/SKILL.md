@@ -2,7 +2,7 @@
 name: text-presentation-techniques
 metadata:
   author: "https://github.com/voytas75"
-  version: "1.0.1"
+  version: "1.1.0"
 description: Select and compose text presentation techniques for dense, readable, operationally useful documents, reports, procedures, cheat sheets, dashboards, and technical communication. Use when structuring, compressing, formatting, comparing, annotating, or visually encoding text and data.
 ---
 
@@ -41,6 +41,8 @@ If compression removes one of these, restore the missing information.
 6. **Apply a consistent visual grammar**: labels, separators, units, color categories, code notation, and status symbols.
 7. **Check semantic completeness and rendering** using `references/QUALITY-CHECKS.md`.
 8. **Adapt density and medium** using `references/DENSITY-AND-MEDIUM.md`.
+
+When writing or reviewing a technical explanation for a human reader, load [Technical Expository Writing](references/TECHNICAL-EXPOSITORY-WRITING.md) before drafting or reviewing the explanation. In a mixed document, apply it only to the explanatory sections; keep procedures, checklists, and reference material in the forms that make them easiest to use.
 
 ## Selection principles
 
