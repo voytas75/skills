@@ -46,3 +46,9 @@ Do druku z tej samej sesji użyj `Page.printToPDF` z `preferCSSPageSize=true` i 
 - Zachowuj dokładny próg w jednostce źródłowej, a przeliczenie oznacz jako przybliżenie; przy limicie bezpieczeństwa nie zaokrąglaj tak, aby dopuścić mniej bezpieczne warunki.
 - Sprawdzaj zalecenia dotyczące żywności dla konkretnej postaci produktu: cały, pokrojony, otwarty lub z nietrwałym dodatkiem. Trwałość jednego składnika nie dowodzi trwałości całego zestawu.
 - Raportuj zakres odbioru precyzyjnie: kontrola strukturalna, render mobilny, kontrola całego dokumentu i druk to osobne etapy. Nie zastępuj brakującego etapu ogólnym stwierdzeniem „zweryfikowano raport”.
+
+## Odbiór wskaźnika przewinięcia
+
+- Otwórz **końcowy** plik lokalnie, bez sieci. Na komputerze i w wąskim widoku mobilnym przewiń od góry przez środek do dołu i z powrotem. Sprawdź jednocześnie etykietę (`0%`, wartość odpowiadająca pozycji, `100%` na dole) i wypełnienie paska. W wąskim widoku sprawdź też, czy pasek pozostaje widoczny, nie nachodzi na nagłówek i nie tworzy poziomego przewijania.
+- Zmień wysokość okna i wysokość treści (np. rozwiń `<details>`); wskaźnik musi się przeliczyć bez ręcznego przewijania. Sprawdź także start po odświeżeniu w przywróconej pozycji i krótki dokument mieszczący się w oknie (`100%`, bez `NaN` ani `Infinity`).
+- Sprawdź jasny i ciemny motyw, wyłączoną animację przy `prefers-reduced-motion`, ukrycie wskaźnika w widoku wydruku oraz dostęp do treści i nawigacji bez JS. Sprawdź, że przewijanie nie generuje żądań sieciowych ani serii komunikatów czytnika ekranu.

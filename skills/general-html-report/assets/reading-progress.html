@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przykład wskaźnika przewinięcia</title>
+<style>
+  :root { color-scheme: light dark; --accent: #075b9a; --reading-progress-top: 0px; }
+  @media (prefers-color-scheme: dark) { :root { --accent: #7ac9ff; } }
+  body { margin: 0; padding-block-start: 2rem; font: 1rem/1.6 system-ui, sans-serif; }
+  main { max-width: 65ch; margin-inline: auto; padding: 1rem; }
+  section { min-block-size: 75vh; }
+  a { color: var(--accent); }
+  :target { scroll-margin-block-start: 2.5rem; }
+  .reading-progress:not([hidden]) {
+    position: fixed; inset: var(--reading-progress-top) 0 auto; z-index: 10;
+    display: flex; gap: .65rem; align-items: center; padding: .2rem .75rem;
+    background: Canvas; color: CanvasText; font-size: .8125rem; pointer-events: none;
+  }
+  .reading-track { flex: 1; block-size: 3px; background: color-mix(in srgb, CanvasText 20%, Canvas); }
+  .reading-fill { inline-size: 0%; block-size: 100%; background: var(--accent); transition: inline-size 140ms ease-out; }
+  .reading-value { min-inline-size: 4ch; text-align: end; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .reading-fill { transition: none; } }
+  @media print { .reading-progress:not([hidden]) { display: none; } body { padding-block-start: 0; } }
+</style>
+</head>
+<body>
+<div class="reading-progress" role="progressbar" aria-label="Przewinięcie dokumentu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+  <div class="reading-track"><div class="reading-fill"></div></div>
+  <span class="reading-value" aria-hidden="true">0%</span>
+</div>
+<main>
+  <section><h1>Wskaźnik przewinięcia</h1><p>Przewiń stronę lub przejdź do <a href="#koniec">ostatniej sekcji</a>.</p></section>
+  <section><h2>Przykład zmiany wysokości treści</h2><details><summary>Rozwiń dodatkową treść</summary><div style="min-block-size: 110vh"><p>Wskaźnik przelicza się po rozwinięciu sekcji.</p></div></details></section>
+  <section id="koniec"><h2>Ostatnia sekcja</h2><p>Na końcu przewijania pasek pokazuje 100%.</p></section>
+</main>
+<script>
+(() => {
+  const progress = document.querySelector('.reading-progress');
+  const fill = progress.querySelector('.reading-fill');
+  const label = progress.querySelector('.reading-value');
+  let pending = false;
+
+  function update() {
+    pending = false;
+    const range = document.documentElement.scrollHeight - window.innerHeight;
+    const y = window.scrollY;
+    // A fractional scroll position can be less than one CSS pixel from the rounded height.
+    const atEnd = range <= 0 || (y > 0 && range - y < 1);
+    const percent = atEnd ? 100 : Math.max(0, Math.min(100, (y / range) * 100));
+    const shown = atEnd ? 100 : Math.min(99, Math.floor(percent));
+    fill.style.inlineSize = `${percent}%`;
+    label.textContent = `${shown}%`;
+    progress.setAttribute('aria-valuenow', String(shown));
+    progress.hidden = false;
+  }
+
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(update);
+  }
+
+  window.addEventListener('scroll', schedule, { passive: true });
+  for (const event of ['resize', 'load', 'pageshow']) window.addEventListener(event, schedule);
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.body);
+  schedule();
+})();
+</script>
+</body>
+</html>
