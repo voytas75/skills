@@ -52,3 +52,10 @@ Do druku z tej samej sesji użyj `Page.printToPDF` z `preferCSSPageSize=true` i 
 - Otwórz **końcowy** plik lokalnie, bez sieci. Na komputerze i w wąskim widoku mobilnym przewiń od góry przez środek do dołu i z powrotem. Sprawdź jednocześnie etykietę (`0%`, wartość odpowiadająca pozycji, `100%` na dole) i wypełnienie paska. W wąskim widoku sprawdź też, czy pasek pozostaje widoczny, nie nachodzi na nagłówek i nie tworzy poziomego przewijania.
 - Zmień wysokość okna i wysokość treści (np. rozwiń `<details>`); wskaźnik musi się przeliczyć bez ręcznego przewijania. Sprawdź także start po odświeżeniu w przywróconej pozycji i krótki dokument mieszczący się w oknie (`100%`, bez `NaN` ani `Infinity`).
 - Sprawdź jasny i ciemny motyw, wyłączoną animację przy `prefers-reduced-motion`, ukrycie wskaźnika w widoku wydruku oraz dostęp do treści i nawigacji bez JS. Sprawdź, że przewijanie nie generuje żądań sieciowych ani serii komunikatów czytnika ekranu.
+
+
+## Odbiór motywu i rozmiaru tekstu
+
+- Otwórz plik lokalnie przy jasnej preferencji systemu. Raport ma zacząć w ciemnym motywie; przełącz na jasny i wróć do ciemnego. Porównaj widoczne kolory, kontrast treści i kontrolek oraz `aria-pressed`. Przejdź przez kontrolki klawiszem Tab i uruchom je klawiszem Enter lub Spacja.
+- Porównaj faktyczny rozmiar akapitów i innych elementów treści po `A−`, `A+` i przywróceniu 100%. Dojdź do obu granic, sprawdź blokadę kolejnego kroku, widoczny fokus oraz przeliczenie paska bez przewijania po zmianie układu. Przy maksymalnym rozmiarze sprawdź widok mobilny: brak obcięcia kontrolek i treści, dostępne kotwice, bez poziomego przewijania całej strony.
+- Powtórz otwarcie bez JS: treść i kotwice działają, kontrolki i pasek są ukryte. Przy wydruku z motywu ciemnego i powiększonego tekstu sprawdź jasną, czytelną treść bez kontrolek i paska. Zweryfikuj brak żądań sieciowych od samych kontrolek.
