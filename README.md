@@ -20,6 +20,7 @@ Choose by the outcome you need. Each link opens the full instructions.
 | [Ontology Anything Extraction](skills/ontology-anything-extraction/SKILL.md) | Extract evidence-linked entities, relations, or a knowledge graph with the active agent model or an optional offline CLI; check structure separately from source meaning and coverage. |
 | [Topic Simplifier](skills/topic-simplifier/SKILL.md) | Reduce the complexity of a topic, process, or proposed solution while preserving its goal and essential constraints. |
 | [Information Consumption](skills/information-consumption/SKILL.md) | Select the appropriate depth, length, context, information density, and structure for effective understanding, adapting to natural user feedback. |
+| [Technical Material Planner](skills/technical-material-planner/SKILL.md) | Prepare a brief for the author of a technical explanation: define scope, evidence needs, a timed outline, and acceptance criteria without writing the final material. |
 | [Jiang Xueqin Research](skills/jiang-xueqin-research/SKILL.md) | Monitor original publications and appearances, analyze claims and reasoning, track forecasts, and maintain evidence-linked research history using the host agent's existing capabilities. |
 | [Feature Slice Planner](skills/feature-slice-planner/SKILL.md) | Turn a feature into one manageable change with clear acceptance checks. |
 | [Implementation Reviewer](skills/implementation-reviewer/SKILL.md) | Compare an implementation with the requirements and find missing work or changes outside the agreed scope. |
