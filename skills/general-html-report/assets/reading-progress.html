@@ -5,47 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Przykład ustawień czytania raportu</title>
 <style>
-  :root { color-scheme: dark; --accent: #7ac9ff; --reading-progress-top: 0px; font-size: var(--reading-font-size, 100%); }
-  :root[data-theme="light"] { color-scheme: light; --accent: #075b9a; }
-  body { margin: 0; padding-block-start: 2rem; font: 1rem/1.6 system-ui, sans-serif; }
-  main { max-width: 65ch; margin-inline: auto; padding: 1rem; }
+  :root { color-scheme: dark; --accent: #7ac9ff; --muted: #c0c6cf; --reading-progress-top: 0px; font-size: var(--reading-font-size, 100%); scroll-padding-block-start: var(--reading-bar-end, 0px); }
+  :root[data-theme="light"] { color-scheme: light; --accent: #075b9a; --muted: #4a515a; }
+  body { margin: 0; font: 1rem/1.6 system-ui, sans-serif; }
+  main { max-width: 65ch; margin-inline: auto; padding: 1rem; overflow-wrap: anywhere; }
   section { min-block-size: 75vh; }
   a { color: var(--accent); }
-  .reading-controls:not([hidden]) { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
-  .reading-controls button { font: inherit; padding: .35em .7em; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  :target { scroll-margin-block-start: 2.5rem; }
-  .reading-progress:not([hidden]) {
-    position: fixed; inset: var(--reading-progress-top) 0 auto; z-index: 10;
-    display: flex; gap: .65rem; align-items: center; padding: .2rem .75rem;
-    background: Canvas; color: CanvasText; font-size: .8125rem; pointer-events: none;
+  .reading-controls { display: flex; flex-wrap: wrap; gap: .25em; justify-content: flex-end; margin-inline-start: auto; }
+  .reading-controls button {
+    font: inherit; color: var(--muted); background: transparent; border: 1px solid transparent;
+    border-radius: .35em; min-block-size: 32px; min-inline-size: 32px; padding: .15em .5em;
   }
+  .reading-controls button[aria-pressed="true"], .reading-controls button:hover { border-color: currentColor; color: CanvasText; }
+  .reading-controls button[aria-disabled="true"] { opacity: .65; }
+  @media (pointer: coarse) {
+    .reading-controls button { min-block-size: 44px; min-inline-size: 44px; }
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  :target { scroll-margin-block-start: .5rem; }
+  .reading-bar:not([hidden]) {
+    position: sticky; inset-block-start: var(--reading-progress-top); z-index: 10;
+    display: flex; flex-wrap: wrap; gap: .15em .85em; align-items: center; padding: .25em .85em;
+    background: Canvas; color: CanvasText; font-size: .8125rem;
+    border-block-end: 1px solid color-mix(in srgb, CanvasText 18%, Canvas);
+  }
+  .reading-progress { display: flex; gap: .65em; align-items: center; flex: 1 1 8em; min-inline-size: 0; }
+  @media (max-width: 360px) { .reading-progress { flex-basis: 100%; } }
   .reading-track { flex: 1; block-size: 3px; background: color-mix(in srgb, CanvasText 20%, Canvas); }
   .reading-fill { inline-size: 0%; block-size: 100%; background: var(--accent); transition: inline-size 140ms ease-out; }
   .reading-value { min-inline-size: 4ch; text-align: end; font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) { .reading-fill { transition: none; } }
   @media print {
     :root, :root[data-theme="light"] { color-scheme: light; --accent: #075b9a; font-size: 100%; }
-    .reading-progress:not([hidden]), .reading-controls:not([hidden]) { display: none; }
-    body { padding-block-start: 0; background: white; color: black; }
+    .reading-bar:not([hidden]) { display: none; }
+    body { background: white; color: black; }
     section { min-block-size: auto; }
   }
 </style>
 </head>
 <body>
-<div class="reading-progress" role="progressbar" aria-label="Przewinięcie dokumentu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
-  <div class="reading-track"><div class="reading-fill"></div></div>
-  <span class="reading-value" aria-hidden="true">0%</span>
+<div class="reading-bar" hidden>
+  <div class="reading-progress" role="progressbar" aria-label="Przewinięcie dokumentu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="reading-track"><div class="reading-fill"></div></div>
+    <span class="reading-value" aria-hidden="true">0%</span>
+  </div>
+  <div class="reading-controls" role="group" aria-label="Ustawienia wyświetlania">
+    <button type="button" id="reading-theme" aria-label="Jasny motyw" aria-pressed="false">Jasny</button>
+    <button type="button" id="reading-smaller" aria-label="Zmniejsz tekst">A−</button>
+    <button type="button" id="reading-larger" aria-label="Powiększ tekst">A+</button>
+    <button type="button" id="reading-reset" aria-label="Przywróć rozmiar tekstu">Reset</button>
+  </div>
 </div>
 <main>
   <section>
     <h1>Ustawienia czytania raportu</h1>
-    <div class="reading-controls" role="group" aria-label="Ustawienia wyświetlania" hidden>
-      <button type="button" id="reading-theme" aria-pressed="false">Jasny motyw</button>
-      <button type="button" id="reading-smaller" aria-label="Zmniejsz tekst">A−</button>
-      <button type="button" id="reading-larger" aria-label="Powiększ tekst">A+</button>
-      <button type="button" id="reading-reset">Przywróć rozmiar tekstu</button>
-    </div>
     <p>Przewiń stronę lub przejdź do <a href="#koniec">ostatniej sekcji</a>.</p>
   </section>
   <section><h2>Przykład zmiany wysokości treści</h2><details><summary>Rozwiń dodatkową treść</summary><div style="min-block-size: 110vh"><p>Wskaźnik przelicza się po rozwinięciu sekcji.</p></div></details></section>
@@ -53,13 +66,20 @@
 </main>
 <script>
 (() => {
-  const progress = document.querySelector('.reading-progress');
+  const root = document.documentElement;
+  const bar = document.querySelector('.reading-bar');
+  const progress = bar.querySelector('.reading-progress');
   const fill = progress.querySelector('.reading-fill');
   const label = progress.querySelector('.reading-value');
   let pending = false;
 
   function update() {
     pending = false;
+    const top = parseFloat(getComputedStyle(bar).insetBlockStart) || 0;
+    const end = `${top + bar.getBoundingClientRect().height}px`;
+    if (root.style.getPropertyValue('--reading-bar-end') !== end) {
+      root.style.setProperty('--reading-bar-end', end);
+    }
     const range = document.documentElement.scrollHeight - window.innerHeight;
     const y = window.scrollY;
     // A fractional scroll position can be less than one CSS pixel from the rounded height.
@@ -69,7 +89,6 @@
     fill.style.inlineSize = `${percent}%`;
     label.textContent = `${shown}%`;
     progress.setAttribute('aria-valuenow', String(shown));
-    progress.hidden = false;
   }
 
   function schedule() {
@@ -78,8 +97,6 @@
     requestAnimationFrame(update);
   }
 
-  const root = document.documentElement;
-  const controls = document.querySelector('.reading-controls');
   const theme = document.getElementById('reading-theme');
   const smaller = document.getElementById('reading-smaller');
   const larger = document.getElementById('reading-larger');
@@ -104,12 +121,17 @@
   larger.addEventListener('click', () => { if (sizeIndex < sizes.length - 1) setSize(sizeIndex + 1); });
   reset.addEventListener('click', () => setSize(1));
   setSize(1);
-  controls.hidden = false;
+  bar.hidden = false;
+  // Set the anchor offset before the browser handles any initial URL fragment.
+  update();
 
   window.addEventListener('scroll', schedule, { passive: true });
   for (const event of ['resize', 'load', 'pageshow']) window.addEventListener(event, schedule);
-  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.body);
-  schedule();
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(schedule);
+    observer.observe(document.body);
+    observer.observe(bar);
+  }
 })();
 </script>
 </body>

@@ -3,13 +3,13 @@ name: general-html-report
 description: Use when HTML reports lack a specialized skill. Create one.
 metadata:
   author: "https://github.com/voytas75/skills"
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Ogólny raport HTML
 
 ## Kiedy stosować
-- Stosuj, gdy użytkownik zamawia samodzielny raport (także raport z filmu), gotowe opracowanie techniczne w HTML lub eksport istniejącego wyniku do HTML, a żaden kontrakt dziedzinowy nie ma pierwszeństwa. Przed analizą ustal format dostawy: honoruj format wskazany wprost; jeśli go nie wskazano, dostarcz jeden samodzielny plik `raport.html` z osadzonym CSS, wskaźnikiem przewinięcia, przełącznikiem motywu (domyślnie ciemny) i regulacją rozmiaru tekstu. Poza tymi funkcjami dodawaj JavaScript tylko do użytecznych interakcji. Nie utożsamiaj prośby o krótkie streszczenie w czacie z zamówieniem raportu.
+- Stosuj, gdy użytkownik zamawia samodzielny raport (także raport z filmu), gotowe opracowanie techniczne w HTML lub eksport istniejącego wyniku do HTML, a żaden kontrakt dziedzinowy nie ma pierwszeństwa. Przed analizą ustal format dostawy: honoruj format wskazany wprost; jeśli go nie wskazano, dostarcz jeden samodzielny plik `raport.html` z osadzonym CSS i stale widocznym górnym paskiem, który łączy wskaźnik przewinięcia z dyskretnym przełącznikiem motywu (domyślnie ciemny) i regulacją rozmiaru tekstu. Poza tymi funkcjami dodawaj JavaScript tylko do użytecznych interakcji. Nie utożsamiaj prośby o krótkie streszczenie w czacie z zamówieniem raportu.
 - Stosuj także jako kontrakt wyjścia przy projektowaniu instrukcji LLM, która ma generować raporty HTML z analiz tekstu. W takim zadaniu dostarcz instrukcję, nie generuj raportu bez materiału i polecenia analizy.
 
 ## Wykluczenia i pierwszeństwo
@@ -39,7 +39,7 @@ Przed generowaniem ustal krótko: główne pytanie raportu, kolejność sekcji i
 
 ## Wskaźnik postępu czytania
 
-Dodawaj do samodzielnego raportu HTML cienki, stale widoczny pasek z etykietą `0–100%`. Pomiń wskaźnik, jeżeli użytkownik wymaga dokumentu bez JS lub inny kontrakt go wyklucza. Pokazuj **procent przewinięcia dokumentu**, nie faktyczny procent przeczytanego tekstu. Treść i nawigacja nie mogą zależeć od jego działania.
+Dodawaj do samodzielnego raportu HTML stale widoczny górny pasek z cienkim wskaźnikiem i etykietą `0–100%`. W tym samym pasku umieść kontrolki wyświetlania jako elementy sąsiadujące ze wskaźnikiem, nie jako potomków elementu z `role="progressbar"`. Pomiń wskaźnik, jeżeli użytkownik wymaga dokumentu bez JS lub inny kontrakt go wyklucza. Pokazuj **procent przewinięcia dokumentu**, nie faktyczny procent przeczytanego tekstu. Treść i nawigacja nie mogą zależeć od jego działania.
 
 - Umieść pasek pod przyklejonym nagłówkiem lub nawigacją; gdy ich nie ma, przy górnej krawędzi widoku. Zachowaj widoczność na telefonie i przy powiększeniu, nie zakrywaj treści ani celów kotwic. Użyj głównego koloru akcentu, dyskretnej etykiety i kontrastu w obu motywach. Animuj szerokość paska krótkim przejściem CSS; wyłącz animację przy `prefers-reduced-motion`. Ukryj wskaźnik przed inicjalizacją i w druku. Nadaj mu dostępną nazwę oraz wartość, bez `aria-live` aktualizowanego podczas przewijania.
 - Osadź CSS i czysty JavaScript w pliku raportu; bez bibliotek i żądań sieciowych. Oblicz zakres jako `document.documentElement.scrollHeight - window.innerHeight`. Dla zakresu dodatniego licz `(window.scrollY / zakres) * 100`, ogranicz wynik do `0–100%` i uwzględnij subpikselowe różnice na dole strony. Gdy dokument mieści się w oknie, pokaż `100%` bez dzielenia przez zero. Nie pokazuj `100%` wskutek samego zaokrąglenia etykiety przed końcem.
@@ -48,9 +48,9 @@ Dodawaj do samodzielnego raportu HTML cienki, stale widoczny pasek z etykietą `
 
 ## Motyw i rozmiar tekstu
 
-- W samodzielnym raporcie dodawaj obok początku treści grupę kontrolek: „Jasny motyw” (przełącznik z `aria-pressed`), `A−`, `A+` i przywrócenie rozmiaru. Zaczynaj w trybie ciemnym, niezależnie od preferencji systemu. Stosuj zmienne CSS dla tekstu, tła, akcentu i obramowań oraz ustaw `color-scheme` zgodnie z wybranym motywem. Sprawdź kontrast w obu motywach, również w tabelach, kodzie i ilustracjach.
+- W samodzielnym raporcie umieszczaj w stale widocznym pasku postępu dyskretną grupę kontrolek: „Jasny motyw” (przełącznik z `aria-pressed`), `A−`, `A+` i przywrócenie rozmiaru. Stosuj krótkie etykiety i spokojną stylistykę, bez utraty kontrastu, widocznego fokusu i wygodnych pól dotyku. Oznacz przywrócenie rozmiaru jako „Reset”, nie „100%” — ten sam napis obok wskaźnika myli działanie przycisku z wartością przewinięcia. Pokazuj kontrolki bez najeżdżania kursorem i bez otwierania menu. Zaczynaj w trybie ciemnym, niezależnie od preferencji systemu. Stosuj zmienne CSS dla tekstu, tła, akcentu i obramowań oraz ustaw `color-scheme` zgodnie z wybranym motywem. Sprawdź kontrast w obu motywach, również w tabelach, kodzie i ilustracjach.
 - Zmieniaj rozmiar bazowy dokumentu w ograniczonych krokach względem ustawień przeglądarki (wzorzec: 87,5–150%, domyślnie 100%). Stosuj jednostki względne; skaluj właściwą treść, nie tylko nagłówki. Na granicach sygnalizuj niedostępność kolejnego kroku i zachowuj fokus. Nie wyłączaj natywnego powiększania. Po zmianie rozmiaru przelicz pasek przewijania bez ruchu użytkownika.
-- Używaj przycisków HTML dostępnych z klawiatury, z czytelnymi nazwami i widocznym fokusem. Kontrolki zawijają się na małym ekranie. Umieść zaufany CSS i JS w tym samym pliku, bez zasobów sieciowych. Bez JS pozostaw czytelną treść i nawigację w ciemnym motywie, bez niedziałających kontrolek; pomiń je, jeśli użytkownik wymaga raportu bez JS. W druku ukryj kontrolki i pasek oraz użyj jasnej palety niezależnie od ustawień ekranu.
+- Używaj przycisków HTML dostępnych z klawiatury, z czytelnymi nazwami i widocznym fokusem. Na małym ekranie pozwól zawinąć elementy wewnątrz wspólnego paska. Uwzględnij jego rzeczywistą wysokość po zawinięciu lub zmianie rozmiaru tekstu, aby nie zasłaniał celów kotwic. Umieść zaufany CSS i JS w tym samym pliku, bez zasobów sieciowych. Bez JS pozostaw czytelną treść i nawigację w ciemnym motywie, bez niedziałających kontrolek; pomiń je, jeśli użytkownik wymaga raportu bez JS. W druku ukryj kontrolki i pasek oraz użyj jasnej palety niezależnie od ustawień ekranu.
 - Adaptuj [wspólny wzorzec HTML](assets/reading-progress.html) i stosuj [odbiór motywu i rozmiaru tekstu](references/rendering-and-evidence.md#odbiór-motywu-i-rozmiaru-tekstu).
 
 ## Procedura
